@@ -31,6 +31,7 @@ Code map:
 | Backup API route (runs on the Worker) | `routes/api/backup.ts` |
 | Environment schema (sync token) | `env.ts` |
 | Wiring, types, styles | `src/main.ts`, `src/types.ts`, `src/style.css` |
+| App icon (favicon, linked from `index.html`) | `public/ichido.svg`, `public/ichido.ico` |
 
 ## Interactions
 

@@ -3,7 +3,7 @@
 You only live once.
 Keep going forward, one step at a time.
 
-ichido is a local-first day tracker. Mark each half-hour of the day as done, or failed with reasons and a note, and see your whole life in weeks ([inspired by waitbutwhy](https://waitbutwhy.com/2014/05/life-weeks.html)). All data lives in your browser; an optional self-hosted sync keeps one backup copy on your own Cloudflare account.
+ichido is a local-first day tracker. Mark each half-hour of the day as done, or failed with reasons and a note, and see your whole life in weeks ([inspired by waitbutwhy](https://waitbutwhy.com/2014/05/life-weeks.html)). All data lives in your browser; an optional self-hosted sync keeps one backup copy on your own account (supported Cloudflare).
 
 Live at [ichido.leekaize.com](https://ichido.leekaize.com).
 

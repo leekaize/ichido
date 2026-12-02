@@ -1,7 +1,9 @@
 // Client for the /api/backup route. Plain fetch on purpose: void/client's
 // typed fetch would pull the server type chain (and Cloudflare workers types)
-// into this DOM-only program. The token lives in localStorage, not in the
-// settings record, so it never ends up inside exported backups.
+// into this DOM-only program. The token and the sync server origin live in
+// localStorage, not in the settings record, so they never end up inside
+// exported backups. An empty server origin means this site's own server; a
+// dev server can point at the deployed Worker instead.
 //
 // With a token set, auto-sync keeps devices in step: every data write schedules
 // a debounced push, and a background loop merges the server copy into the local
@@ -10,6 +12,7 @@ import { buildPayload, mergeBackup } from './backup';
 import { onDataWrite } from './db';
 
 const TOKEN_KEY = 'ichido.syncToken';
+const SERVER_KEY = 'ichido.syncServer';
 const LAST_SEEN_KEY = 'ichido.lastStoredAt';
 const POLL_MS = 60_000;
 const PUSH_DEBOUNCE_MS = 2_000;
@@ -29,6 +32,17 @@ export function setSyncToken(token: string): void {
   else startAutoSync();
 }
 
+/** Cross-origin sync server origin, e.g. https://ichido.leekaize.com; '' means this site. */
+export function getSyncServer(): string {
+  return localStorage.getItem(SERVER_KEY) ?? '';
+}
+
+export function setSyncServer(url: string): void {
+  const trimmed = url.trim().replace(/\/+$/, '');
+  if (trimmed === '') localStorage.removeItem(SERVER_KEY);
+  else localStorage.setItem(SERVER_KEY, trimmed);
+}
+
 /** Lets the settings panel display auto-sync progress. */
 type StatusHandler = (text: string, isError?: boolean) => void;
 let statusHandler: StatusHandler | null = null;
@@ -46,7 +60,7 @@ async function request(method: 'GET' | 'PUT', body?: unknown): Promise<unknown> 
   if (token === '') throw new Error('enter the sync token first');
   let response: Response;
   try {
-    response = await fetch('/api/backup', {
+    response = await fetch(getSyncServer() + '/api/backup', {
       method,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -164,7 +178,7 @@ function flushOnHide(): void {
     if (body.length > KEEPALIVE_MAX) return; // too big for keepalive; next pull converges
     dirty = false;
     try {
-      await fetch('/api/backup', {
+      await fetch(getSyncServer() + '/api/backup', {
         method: 'PUT',
         headers: { Authorization: `Bearer ${getSyncToken()}`, 'Content-Type': 'application/json' },
         body,

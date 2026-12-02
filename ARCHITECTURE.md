@@ -27,7 +27,7 @@ Code map:
 | Focus list | `src/focuslist.ts` |
 | Habit tracker | `src/habittracker.ts` |
 | Backup export/import | `src/backup.ts` |
-| Sync client: auto push/pull, merge orchestration, token storage | `src/sync.ts` |
+| Sync client: auto push/pull, merge orchestration, token and sync server URL storage | `src/sync.ts` |
 | Backup API route (runs on the Worker) | `routes/api/backup.ts` |
 | Environment schema (sync token) | `env.ts` |
 | Wiring, types, styles | `src/main.ts`, `src/types.ts`, `src/style.css` |
@@ -44,7 +44,7 @@ Code map:
 - Focus: a to-do list left of the life view, under the day grid, always visible. Enter adds, circle toggles done, text click edits, x removes; "clear done" wipes completed items.
 - Habits: clickable boxes under the focus list, always visible. Click marks the habit achieved today (box turns green), click again cancels. Text click renames, x deletes the habit and its history, Enter adds. Each box shows a strength bar: the share of achieved days over the last 30 days (only days since creation count), weighted with a 10-day half-life so recent days matter more; the bar runs red (weak) to green (strong). The streak in days sits next to the bar; today not being achieved yet does not break a streak that runs through yesterday.
 - Settings > Backup: Export downloads all six stores as one JSON file. Import asks for confirmation, then replaces the stores with the file's contents and refreshes the UI.
-- Settings > Sync: paste the sync token once (kept in localStorage, never inside backups), then Push sends all stores to the server and Pull replaces this browser's stores with the server copy after confirmation. With a token set, auto-sync also runs by itself: local changes push two seconds after the last write (plus a best-effort keepalive flush when the tab closes, for payloads under 64KB), and the server copy merges in on page load, once a minute, when a hidden tab becomes visible again, and when the network comes back. The status line reports the last sync; Workers KV can lag up to ~60s behind another device's push, and the next pull catches up.
+- Settings > Sync: paste the sync token once (kept in localStorage, never inside backups), then Push sends all stores to the server and Pull replaces this browser's stores with the server copy after confirmation. With a token set, auto-sync also runs by itself: local changes push two seconds after the last write (plus a best-effort keepalive flush when the tab closes, for payloads under 64KB), and the server copy merges in on page load, once a minute, when a hidden tab becomes visible again, and when the network comes back. The status line reports the last sync; Workers KV can lag up to ~60s behind another device's push, and the next pull catches up. The Sync server field (stored in localStorage next to the token) points the client at another origin, e.g. the deployed Worker from a dev server; `routes/api/backup.ts` answers CORS preflights and echoes allowlisted localhost/127.0.0.1 origins only.
 
 ## Data model
 
@@ -70,6 +70,7 @@ IndexedDB database `ichido`, version 4:
 npm install
 npm run dev      # dev server: client plus a local Worker running routes/
 npm run build    # type-checks (tsc) then bundles via Void's vite plugin
+npm run deploy   # type-check, then void deploy (builds, provisions, migrates)
 ```
 
 TypeScript strict mode, vanilla DOM on the client, no runtime dependencies. Void is the only framework: it serves `routes/api/backup.ts` on a local Worker in dev and deploys the whole thing to Cloudflare Workers. Node 24 is pinned via Volta (the `volta` key in `package.json`).
@@ -82,10 +83,10 @@ Breakpoints: below 640px the day grid splits into two halves (hours 0-11, then 1
 
 Cloudflare Worker managed by Void. Worker name `ichido` (`cloudflare.name` in `void.config.ts`), provisioned resources and account recorded in `void.lock.json`:
 
-- Deploy: `npx void deploy`. Builds both bundles, reuses the provisioned KV binding, uploads a staged version, runs a readiness check, then switches traffic; a version that fails readiness never serves.
+- Deploy: `npm run deploy` (typecheck, then `void deploy`). Builds both bundles, reuses the provisioned KV binding, uploads a staged version, runs a readiness check, then switches traffic; a version that fails readiness never serves.
 - Auth for the CLI: browser sign-in with `void cloudflare login` (needs an OS keyring; on this WSL install `libsecret-tools` + `gnome-keyring` first), or a `CLOUDFLARE_API_TOKEN` environment variable with Workers Scripts: Edit and Workers KV Storage: Edit. An env token takes precedence over a stored session.
 - Production secrets: `void secret put SYNC_TOKEN=...` for the token declared in `env.ts`; deploy refuses to upload while a required server secret is missing remotely. Local `.env` values never deploy.
-- Live: custom domain `ichido.leekaize.com`, also served at `https://ichido.leekaize.workers.dev`. Cloudflare Pages is no longer used; the old `deploy.sh` (wrangler pages deploy) is removed.
+- Live: custom domain `ichido.leekaize.com`, also served at `https://ichido.leekaize.workers.dev`. Deploy with `npm run deploy`: typecheck, then `void deploy`, which builds, provisions, and applies migrations itself.
 
 Deploys never touch stored data: IndexedDB stays in the browser, the sync backup stays in Workers KV. IndexedDB schema changes go through the version upgrade in `src/db.ts`.
 
@@ -103,6 +104,7 @@ Shipped (this repo):
 - JSON export/import of all stores
 - Server backup sync: Push/Pull to Workers KV behind a sync token, served by a Void Worker on Cloudflare
 - Auto-sync between devices: debounced push on any data write, merge-on-pull with per-record last-write-wins, deletion tombstones, pull on load / every minute / on tab visible / on reconnect
+- Cross-origin sync: a Sync server URL field points a dev client at the deployed Worker; the backup route answers CORS preflights and allows localhost origins only
 
 Next:
 

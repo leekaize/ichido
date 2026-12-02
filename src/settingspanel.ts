@@ -1,5 +1,5 @@
 import { applyBackup, exportJson, importJson } from './backup';
-import { fetchBackup, getSyncToken, pushBackup, setAutoSyncStatus, setSyncToken } from './sync';
+import { fetchBackup, getSyncServer, getSyncToken, pushBackup, setAutoSyncStatus, setSyncServer, setSyncToken } from './sync';
 import { getSettings, onSettingsChange, setBirthday, setLifespan } from './state';
 
 let panel: HTMLElement;
@@ -61,6 +61,21 @@ export function initSettingsPanel(parent: HTMLElement): void {
   importBtn.title = 'Replace all data with a JSON backup file';
   backupButtons.append(exportBtn, importBtn);
   backupRow.append(backupLabel, backupButtons);
+
+  const syncServerRow = document.createElement('div');
+  syncServerRow.className = 'settings-row';
+  const syncServerLabel = document.createElement('span');
+  syncServerLabel.textContent = 'Sync server';
+  const syncServerInput = document.createElement('input');
+  syncServerInput.type = 'url';
+  syncServerInput.placeholder = 'default: this site';
+  syncServerInput.title = 'Origin of the sync server, e.g. https://ichido.leekaize.com. Leave empty to use this site.';
+  syncServerInput.autocomplete = 'off';
+  syncServerInput.value = getSyncServer();
+  syncServerInput.addEventListener('change', () => {
+    setSyncServer(syncServerInput.value);
+  });
+  syncServerRow.append(syncServerLabel, syncServerInput);
 
   const syncTokenRow = document.createElement('div');
   syncTokenRow.className = 'settings-row';
@@ -163,7 +178,7 @@ export function initSettingsPanel(parent: HTMLElement): void {
   // auto-sync reports into the same status line as the manual buttons
   setAutoSyncStatus(showStatus);
 
-  panel.append(head, birthdayRow, lifespanRow, backupRow, syncTokenRow, syncRow, fileInput, status);
+  panel.append(head, birthdayRow, lifespanRow, backupRow, syncServerRow, syncTokenRow, syncRow, fileInput, status);
   parent.append(panel);
 }
 

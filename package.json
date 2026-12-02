@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "deploy": "tsc && void deploy",
     "preview": "vite preview"
   },
   "devDependencies": {

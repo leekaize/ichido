@@ -190,10 +190,23 @@ h1 {
 }
 
 .box {
+  position: relative;
   aspect-ratio: 1;
   background: var(--empty);
   border-radius: 3px;
   cursor: pointer;
+}
+
+.note-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
 }
 
 .box:hover {

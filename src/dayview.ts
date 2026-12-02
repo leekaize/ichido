@@ -120,6 +120,7 @@ export function initDayView(parent: HTMLElement): void {
   grid = document.createElement('div');
   grid.className = 'day-grid';
   grid.addEventListener('pointerdown', onGridPointerDown);
+  grid.addEventListener('contextmenu', onGridContextMenu);
   grid.addEventListener('pointermove', onGridTooltipMove);
   grid.addEventListener('pointerleave', hideTooltip);
   gridArea.append(nowLine, grid);
@@ -137,7 +138,7 @@ export function initDayView(parent: HTMLElement): void {
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent =
-    'Drag paints one stroke: start on an empty box to mark done, on a failed box to copy its reasons. The eraser clears. Ctrl+Z / Ctrl+Shift+Z undo / redo.';
+    'Drag paints one stroke: start on an empty box to mark done, on a failed box to copy its reasons. The eraser clears. Right-click any box to add a note. Ctrl+Z / Ctrl+Shift+Z undo / redo.';
   root.append(hint);
 
   const updateHistoryButtons = (): void => {
@@ -302,6 +303,11 @@ function boxCell(idx: number): HTMLDivElement {
     const severity = maxSeverity(cell.reasonIds);
     if (severity > 0) box.style.background = severityColor(severity);
   }
+  if (cell.note) {
+    const dot = document.createElement('span');
+    dot.className = 'note-dot';
+    box.append(dot);
+  }
   return box;
 }
 
@@ -362,7 +368,8 @@ function onGridPointerDown(event: PointerEvent): void {
       state.paint = () => ({ status: 'failed', reasonIds: [...sourceIds], note });
     } else {
       // empty or done: paint done, starting with the box under the pointer
-      state.paint = () => ({ status: 'done', reasonIds: [] });
+      const note = cell.note;
+      state.paint = () => ({ status: 'done', reasonIds: [], note });
     }
     if (applyCell(idx, state.paint())) renderGrid();
   }
@@ -400,7 +407,7 @@ function onDocumentPointerUp(event: PointerEvent): void {
     if (eraserMode) {
       applySingle(state.startIdx, EMPTY_CELL);
     } else if (state.startStatus === 'empty') {
-      applySingle(state.startIdx, { status: 'done', reasonIds: [] });
+      applySingle(state.startIdx, { status: 'done', reasonIds: [], note: record.cells[state.startIdx]?.note });
     } else {
       openPickerFor(state.startBox, state.startIdx);
     }
@@ -426,12 +433,32 @@ function detachDragListeners(): void {
   document.removeEventListener('pointercancel', onDocumentPointerCancel);
 }
 
+function onGridContextMenu(event: MouseEvent): void {
+  event.preventDefault();
+  if (drag) return;
+  hidePicker();
+  hideTooltip();
+  const box = boxAt(event.clientX, event.clientY);
+  if (!box) return;
+  const idx = Number(box.dataset.idx);
+  if (!record.cells[idx]) return;
+  openPickerFor(box, idx);
+}
+
 function openPickerFor(box: HTMLElement, idx: number): void {
   const cell = record.cells[idx];
-  if (!cell || cell.status === 'empty') return;
+  if (!cell) return;
+  const noteOf = (value: string): string | undefined => (value === '' ? undefined : value);
   showPicker(box, blockRange(idx), cell, {
     onApply: (reasonIds, note) => {
-      applySingle(idx, { status: 'failed', reasonIds, note });
+      applySingle(idx, { status: 'failed', reasonIds, note: noteOf(note) });
+    },
+    onNote: (note) => {
+      applySingle(idx, {
+        status: cell.status,
+        reasonIds: cell.status === 'failed' ? [...cell.reasonIds] : [],
+        note: noteOf(note),
+      });
     },
     onClear: () => {
       applySingle(idx, EMPTY_CELL);
@@ -503,12 +530,12 @@ function onGridTooltipMove(event: PointerEvent): void {
 
 function dayTooltipData(idx: number, cell: Cell): TooltipContent {
   const time = blockRange(idx);
-  if (cell.status === 'done') return { main: time, sub: 'done' };
+  if (cell.status === 'done') return { main: time, sub: 'done', note: cell.note };
   if (cell.status === 'failed') {
     const topics = cell.reasonIds.map((id) => getReason(id)?.topic ?? 'unknown reason');
     return { main: time, sub: topics.length > 0 ? topics.join(', ') : 'unknown reason', note: cell.note };
   }
-  return { main: time };
+  return { main: time, note: cell.note };
 }
 
 function blockRange(idx: number): string {

@@ -3,13 +3,13 @@
 You only live once.
 Keep going forward, one step at a time.
 
-ichido is a local-first day tracker. Mark each half-hour of the day as done, or failed with reasons and a note, and see your whole life in weeks ([inspired by waitbutwhy](https://waitbutwhy.com/2014/05/life-weeks.html)). All data lives in your browser; an optional self-hosted sync keeps one backup copy on your own account (supported Cloudflare).
+ichido is a local-first day tracker. Mark each half-hour of the day as done, or failed with reasons, jot a note on any block, and see your whole life in weeks ([inspired by waitbutwhy](https://waitbutwhy.com/2014/05/life-weeks.html)). All data lives in your browser; an optional self-hosted sync keeps one backup copy on your own account (supported Cloudflare).
 
 Live at [ichido.leekaize.com](https://ichido.leekaize.com).
 
 ## Use
 
-- Click a box: done. Click a done box: pick reasons, add an optional note. Click a failed box to change or clear it.
+- Click a box: done. Click a done box: pick reasons, add an optional note. Click a failed box to change or clear it. Right-click any box to add a note without changing it.
 - Drag paints several boxes in one stroke; the eraser clears; Ctrl+Z undoes.
 - Focus list left of the life view, under the day grid: type and press Enter to add, click the circle to mark done, click text to edit, x removes.
 - Habit tracker below the focus list: Enter adds a habit, clicking its box marks it achieved today (green) and clicking again cancels. Each box shows a strength bar over the last 30 days and the current streak; click text to rename, x deletes.

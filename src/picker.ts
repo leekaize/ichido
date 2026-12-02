@@ -3,6 +3,8 @@ import type { Cell } from './types';
 
 export interface PickerCallbacks {
   onApply: (reasonIds: string[], note: string) => void;
+  /** Save the note without touching status or reasons. */
+  onNote: (note: string) => void;
   onClear: () => void;
 }
 
@@ -20,7 +22,7 @@ export function showPicker(anchor: HTMLElement, label: string, cell: Cell, callb
 
   const title = document.createElement('div');
   title.className = 'picker-title';
-  title.textContent = cell.status === 'failed' ? label : `${label} - done`;
+  title.textContent = cell.status === 'failed' ? label : `${label} - ${cell.status}`;
 
   const reasonButtons = document.createDocumentFragment();
   for (const reason of getReasons()) {
@@ -54,7 +56,10 @@ export function showPicker(anchor: HTMLElement, label: string, cell: Cell, callb
   noteInput.type = 'text';
   noteInput.placeholder = 'note (optional)';
   noteInput.value = cell.note ?? '';
-  noteRow.append(noteInput);
+  const noteSave = document.createElement('button');
+  noteSave.type = 'button';
+  noteSave.textContent = 'Save note';
+  noteRow.append(noteInput, noteSave);
 
   const actions = document.createElement('div');
   actions.className = 'picker-actions';
@@ -76,8 +81,15 @@ export function showPicker(anchor: HTMLElement, label: string, cell: Cell, callb
   });
   actions.append(apply, clear);
 
+  noteSave.addEventListener('click', () => {
+    hidePicker();
+    callbacks.onNote(noteInput.value);
+  });
+
   noteInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' && !apply.disabled) apply.click();
+    if (event.key !== 'Enter') return;
+    if (!apply.disabled) apply.click();
+    else noteSave.click();
   });
 
   picker.append(title, reasonButtons, noteRow, actions);

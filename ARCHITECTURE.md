@@ -35,8 +35,8 @@ Code map:
 
 ## Interactions
 
-- Click an empty box: done (green). Click a done box: pick one or more failure reasons plus an optional note, then Save. Click a failed box: change reasons, edit the note, or clear the block.
-- Drag paints one stroke with the start box's status: starting on an empty or done box paints done; starting on a failed box copies its reasons. The eraser button clears on click or drag. Touch taps only, so page scrolling stays native.
+- Click an empty box: done (green). Click a done box: pick one or more failure reasons plus an optional note, then Save. Click a failed box: change reasons, edit the note, or clear the block. Right-click any box (any status) to add or edit its note without changing the box; the picker saves the note on its own and keeps the box's status. A box with a note shows a small dot in its corner, and the tooltip shows the note on every status.
+- Drag paints one stroke with the start box's status: starting on an empty or done box paints done; starting on a failed box copies its reasons. If the start box carries a note, the stroke copies it too. The eraser button clears on click or drag. Touch taps only, so page scrolling stays native.
 - Undo/redo: one gesture is one step. History is session-only (cleared on refresh), Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y also work.
 - Reasons carry a severity of 1 to 5. A failed box is colored by its worst selected reason: yellow (mild) to dark red (severe). Reasons are editable and cannot be deleted while failed blocks reference them.
 - The clock row slides along the day (HH:MM:SS, blinking colons, "time is running...") and hour labels darken as they pass. On today's view only.

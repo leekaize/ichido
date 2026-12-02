@@ -4,7 +4,7 @@ export interface Cell {
   status: CellStatus;
   /** reasons selected when status is 'failed'; empty otherwise */
   reasonIds: string[];
-  /** optional note when status is 'failed' */
+  /** optional note on any status */
   note?: string;
 }
 
